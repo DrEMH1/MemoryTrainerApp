@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تدريب الحفظ السريع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b12;color:#f5f7ff;font-family:Tahoma,Arial,sans-serif;padding:20px}main{max-width:600px;margin:auto}h1{text-align:center;color:#67e8f9;font-size:1.7rem}section{background:#141b28;border:1px solid #293449;border-radius:20px;padding:20px;margin:16px 0}label{display:block;margin:14px 0 6px}input,button,select{font:inherit;border-radius:12px;padding:12px;width:100%;border:1px solid #34435b}input,select{background:#0b1220;color:white}button{background:#0891b2;color:white;font-weight:bold;margin-top:12px;cursor:pointer}button.secondary{background:#26354a}button:disabled{opacity:.5}.hidden{display:none!important}.stage{min-height:230px;display:flex;align-items:center;justify-content:center;flex-direction:column}.number{font-size:6rem;font-weight:bold;color:#67e8f9;direction:ltr}.muted{color:#a9b8cc}.bar{height:7px;background:#26354a;border-radius:8px;overflow:hidden;width:100%;margin-top:20px}.bar div{height:100%;background:#22d3ee;width:0}.result{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.result span{padding:10px;border-radius:8px;background:#164e43}.result .bad{background:#702b38}h2{font-size:1.2rem}
+</style></head><body><main><h1>تدريب الحفظ السريع</h1>
+<section id="setup"><h2>إعداد التدريب</h2><p class="muted">شاهد الأرقام بالترتيب، ثم اكتبها من الذاكرة.</p>
+<label for="count">عدد الأرقام</label><input id="count" type="number" min="1" max="100" value="3">
+<label for="speed">مدة ظهور كل رقم بالثواني</label><input id="speed" type="number" min="0.2" max="10" step="0.1" value="2">
+<label for="mode">نوع التدريب</label><select id="mode"><option value="num">أرقام</option><option value="word">كلمات</option></select>
+<button id="start">ابدأ التدريب</button></section>
+<section id="show" class="hidden"><div class="stage"><div class="number" id="item"></div><p id="progress" class="muted"></p><div class="bar"><div id="bar"></div></div></div><button class="secondary" id="cancel">إلغاء</button></section>
+<section id="answer" class="hidden"><h2>اكتب ما تذكرته بالترتيب</h2><p class="muted" id="instruction"></p><input id="entry" autocomplete="off"><button id="check">تحقق من الإجابة</button></section>
+<section id="result" class="hidden"><h2 id="score"></h2><div id="details" class="result"></div><button id="retry">محاولة جديدة</button><button id="back" class="secondary">تغيير الإعدادات</button></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const words=['بيت','شمس','قمر','نهر','جبل','شجرة','وردة','كتاب','قلم','مدرسة','باب','نافذة','سيارة','طريق','مطر','ثلج','بحر','سماء','نجمة','حديقة','قطة','كلب','حصان','أسد','فيل','نمر','ذئب','طائر','سمكة','تفاحة','برتقال','موز','خبز','لبن','عسل','ماء','نار','هواء','تراب','حجر','ذهب','فضة','حديد','خشب','قهوة','شاي','سكر','ملح','فلفل','جزر','بصل','طماطم','خيار','عنب','رمان','مانجو','كرسي','طاولة','سرير','ساعة','مفتاح','قفل','حقيبة','هاتف','راديو','كمبيوتر','صندوق','سلة','كوب','صحن','ملعقة','شوكة','قميص','حذاء','قبعة','نظارة','خاتم','مروحة','ثلاجة','مكتبة','مطبخ','شارع','جسر','ميناء','مطار','قطار','طيارة','دراجة','سفينة','ذرة','عدس','زيتون'];
+let items=[],mode='num',token=0;
+function page(id){['setup','show','answer','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function norm(s){return s.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[\u064b-\u0652]/g,'')}
+async function start(){
+let n=Number($('count').value),sec=Number($('speed').value);
+if(!Number.isInteger(n)||n<1||n>100||!Number.isFinite(sec)||sec<0.2||sec>10){alert('راجع العدد والمدة');return}
+mode=$('mode').value;let id=++token;
+items=Array.from({length:n},()=>mode==='num'?String(Math.floor(Math.random()*10)):words[Math.floor(Math.random()*words.length)]);
+page('show');$('item').style.fontSize=mode==='num'?'6rem':'3rem';
+for(let i=0;i<n;i++){if(id!==token)return;$('item').textContent=items[i];$('progress').textContent=(i+1)+' من '+n;$('bar').style.transition='none';$('bar').style.width='0%';$('bar').offsetWidth;$('bar').style.transition='width '+sec+'s linear';$('bar').style.width='100%';await wait(sec*1000);if(id!==token)return;$('item').textContent='';await wait(250)}
+if(id!==token)return;page('answer');$('entry').value='';$('entry').dir=mode==='num'?'ltr':'rtl';$('instruction').textContent=mode==='num'?'اكتب الأرقام متصلة بالترتيب.':'اكتب الكلمات مفصولة بمسافة.';$('entry').focus()
+}
+function check(){let s=norm($('entry').value);let a=mode==='num'?s.replace(/[^0-9]/g,'').split(''):s.split(/\s+/);let correct=0;$('details').innerHTML='';items.forEach((v,i)=>{let ok=norm(v)===a[i];if(ok)correct++;let el=document.createElement('span');el.textContent=v;el.className=ok?'':'bad';el.title='إجابتك: '+(a[i]||'—');$('details').appendChild(el)});$('score').textContent='نتيجتك: '+correct+' من '+items.length+' ('+Math.round(correct/items.length*100)+'%)';page('result')}
+$('start').onclick=start;$('retry').onclick=start;$('check').onclick=check;$('back').onclick=()=>{token++;page('setup')};$('cancel').onclick=()=>{token++;page('setup')};
+</script></body></html>
