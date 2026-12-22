@@ -2,7 +2,7 @@ name: Build Flutter APK
 on:
   push:
     paths:
-      - 'memory_trainer_flutter.zip'
+      - 'memory_trainer_flutter.zip.b64'
       - '.github/workflows/build-flutter.yml'
   workflow_dispatch:
 jobs:
@@ -19,7 +19,8 @@ jobs:
           channel: stable
       - name: Prepare Flutter project
         run: |
-          unzip -q memory_trainer_flutter.zip -d /tmp/source
+          base64 --decode memory_trainer_flutter.zip.b64 > /tmp/source.zip
+          unzip -q /tmp/source.zip -d /tmp/source
           flutter create --platforms=android --project-name memory_trainer /tmp/memory_trainer
           cp /tmp/source/memory_trainer_flutter/lib/main.dart /tmp/memory_trainer/lib/main.dart
           cp /tmp/source/memory_trainer_flutter/pubspec.yaml /tmp/memory_trainer/pubspec.yaml
